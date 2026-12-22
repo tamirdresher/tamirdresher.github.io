@@ -2,7 +2,7 @@
 layout: post
 title: "What Actually Happens When a Durable Orchestration Awaits an Activity?"
 date: 2026-09-21
-tags: [dotnet, durable-task-sdk, durable-task-scheduler, orchestration, workflows]
+tags: [dotnet, durable-task-sdk, durable-task-scheduler, orchestration, workflows, durable-task, durable-execution]
 ---
 
 I've recently joined the Durable Task team under Azure Serverless, and I'm very excited. Durable tasks are such an interesting mix of complexity and elegance.

@@ -2,7 +2,7 @@
 layout: post
 date: 2026-10-16
 title: "Copilot remembered the bookings. Why couldn't it resume the workflow?"
-tags: [copilot, copilot-sdk, durable-task-scheduler, workflows, ai-agents]
+tags: [copilot, copilot-sdk, durable-task-scheduler, workflows, ai-agents, durable-task, durable-execution]
 ---
 
 It started with a simple piece of curiosity: **when I ask GitHub Copilot to create a dynamic workflow, how does it actually work behind the scenes?**

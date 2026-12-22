@@ -2,7 +2,7 @@
 layout: post
 date: 2026-10-10
 title: "What LangGraph Actually Builds: Runnables, Channels, Bubble-Up, Agents and Deep Agents"
-tags: [langgraph, langchain, deep-agents, ai-agents, python, internals]
+tags: [langgraph, langchain, deep-agents, ai-agents, python, internals, durable-execution]
 ---
 
 I spent the weekend digging through LangGraph's source code, trying to understand what actually happens beneath the abstractions. These are my notes, the experiments I ran, and the mental model I ended up with.

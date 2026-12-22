@@ -2,7 +2,7 @@
 layout: post
 title: "Three Durable Task Capabilities Worth Knowing About"
 date: 2026-09-25
-tags: [dotnet, durable-task-sdk, durable-task-scheduler, orchestration, workflows]
+tags: [dotnet, durable-task-sdk, durable-task-scheduler, orchestration, workflows, durable-task, durable-execution]
 ---
 
 In [the previous post][previous-post], we followed an orchestration through its activity awaits and looked at what actually survives: history, not the original worker's local tasks or suspended method. I ended by promising to explore some of the capabilities people tend to miss in the Durable Task ecosystem.

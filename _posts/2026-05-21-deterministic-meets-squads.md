@@ -2,7 +2,7 @@
 layout: post
 title: "Make It So — Composing Deterministic Workflows with Non-Deterministic AI Squads"
 date: 2026-05-21
-tags: [durable-task-scheduler, ai-agents, squad, microsoft-agent-framework, aspire, workflows, incident-response, dotnet, scaling-ai-native-software-engineering]
+tags: [durable-task-scheduler, ai-agents, squad, microsoft-agent-framework, aspire, workflows, incident-response, dotnet, scaling-ai-native-software-engineering, durable-task, durable-execution]
 series: "Scaling AI-Native Software Engineering"
 series_part: 14
 image: /assets/deterministic-meets-squads/hero-bridge-squad.png
