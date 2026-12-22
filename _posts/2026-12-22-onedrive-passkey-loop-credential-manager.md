@@ -58,7 +58,7 @@ Start the sign-in from scratch, complete the passkey or password step, and wait 
 ```powershell
 logman stop liveid -ets
 Get-WinEvent -Path "$env:TEMP\liveid.etl" -Oldest |
-    Where-Object Message -match 'CredWriteW|0x80070008|8004882E' |
+    Where-Object Message -match 'CredWriteW|Not enough memory|80070008|8004882E' |
     Format-Table TimeCreated, Message -Wrap
 ```
 
