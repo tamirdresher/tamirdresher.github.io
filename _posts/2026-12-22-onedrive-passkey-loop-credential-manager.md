@@ -31,7 +31,13 @@ Adding the account through Settings > Accounts > Email & accounts made it appear
 
 The account was listed in Settings. That did not mean Windows had saved a usable credential for it.
 
-An ETW trace from `Microsoft-Windows-LiveId` then gave me another convincing suspect: `WLIDAcquireTokensWithNGC` failed with `0x8004882E`, alongside `GetMissingCredentialErrorCode`. NGC refers to the Windows Hello key container.
+## Where I went looking
+
+The easy first look is **Event Viewer > Applications and Services Logs > Microsoft > Windows > Shell-Core > Operational**. That is where I saw the passkey succeed and the page reload, but nothing explaining why. With OneDrive reporting an invalid credential and `IsMissingCred` still at `1`, my question became: why did Windows have no saved credential?
+
+Personal Microsoft account sign-in on Windows goes through the Microsoft Account Sign-in Assistant service, `wlidsvc`. Its detailed diagnostics come from the `Microsoft-Windows-LiveId` provider through Event Tracing for Windows (ETW). There was no LiveId channel to open in Event Viewer, so I had to record that provider myself.
+
+My first capture gave me another convincing suspect: `WLIDAcquireTokensWithNGC` failed with `0x8004882E`, alongside `GetMissingCredentialErrorCode`. NGC refers to the Windows Hello key container.
 
 That fitted what I was seeing elsewhere. `dsregcmd /status` said Windows Hello would not be provisioned in this remote session, and Settings offered only Password under sign-in options. I spent time following that explanation, but the missing credential was a consequence of an earlier failure.
 
@@ -39,7 +45,26 @@ Repeated failures also pushed OneDrive into an older embedded-browser sign-in pa
 
 ## The first failed write
 
-Earlier in the same trace, immediately after web sign-in, I found this sequence:
+My first trace only showed the NGC symptom. I captured a second trace, this time starting before I clicked Sign in and stopping after the page came back. That distinction mattered: I needed to see the attempt that failed to save the credential, not just Windows trying to use an already-missing one.
+
+To capture that attempt, run this from PowerShell as administrator on the affected machine (members of Performance Log Users can also do it):
+
+```powershell
+logman start liveid -p Microsoft-Windows-LiveId 0xffffffffffffffff 0xff -o "$env:TEMP\liveid.etl" -ets
+```
+
+Start the sign-in from scratch, complete the passkey or password step, and wait for the page to come back. Then stop recording and read the matching events in time order:
+
+```powershell
+logman stop liveid -ets
+Get-WinEvent -Path "$env:TEMP\liveid.etl" -Oldest |
+    Where-Object Message -match 'CredWriteW|0x80070008|8004882E' |
+    Format-Table TimeCreated, Message -Wrap
+```
+
+This is not a log file Windows has already saved for you. Recording creates the ETL file at the path passed to `logman` with `-o`, here `$env:TEMP\liveid.etl`. `Get-WinEvent` needs `-Oldest` when reading an ETL file. The raw trace can contain account identifiers and device details, so do not post it publicly. If you only want to check whether you have the same credential-store problem, skip tracing and use the count and optional probe examples [below](#checking-without-printing-credentials).
+
+In that second capture, the first failure after I completed the fresh web sign-in was the credential write:
 
 ```text
 +CredmanUtility::CredWriteW
@@ -56,7 +81,7 @@ The machine had plenty of RAM. What it could not do was accept another write to 
 
 I tested that directly with throwaway generic credentials, removing each afterward. A 64-byte blob saved. A 2,560-byte blob failed with error 8. A binary search found that only about 1,093 bytes still fit.
 
-Microsoft documents [2,560 bytes as the maximum for one credential blob](https://learn.microsoft.com/en-us/windows/win32/api/wincred/ns-wincred-credentialw). I could not find a documented total store quota, so I am not treating my observed entry count or byte total as a universal Windows limit.
+2,560 bytes is the largest blob Windows allows for a single credential. The [`CredentialBlobSize` documentation](https://learn.microsoft.com/en-us/windows/win32/api/wincred/ns-wincred-credentialw) writes it as `CRED_MAX_CREDENTIAL_BLOB_SIZE`, or `5*512` bytes. I could not find a documented total store quota, so I am not treating my observed entry count or byte total as a universal Windows limit.
 
 Now the sequence made sense. Web sign-in succeeded, saving the credential failed, and the next token request could not find what it needed. The missing-credential error was real, but it was not the first failure.
 
@@ -248,4 +273,4 @@ The useful part was being able to test the explanation. The credential write fai
 
 Credential Manager is shared infrastructure for the current Windows user. Office and Git credential prompts appear in the public reports as well. If several applications suddenly cannot save their logins, I would check the credential store before assuming that every application has developed an unrelated authentication problem.
 
-In my case, the first failing operation was a credential write. The repeated passkey prompt was just where I could see the damage. Next time, I want to find that first failure before spending time fixing an authenticator that already worked.
+In my case, the first failure after I completed sign-in was a credential write. The repeated passkey prompt was just where I could see the damage. Next time, I want to capture the whole attempt and find its first failure before spending time fixing an authenticator that already worked.
