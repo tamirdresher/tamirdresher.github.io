@@ -4,7 +4,7 @@ title: "Do I Really Need an Agent Workflow? I Already Have async/await"
 date: 2026-12-22
 published: true
 sitemap: true
-tags: [ai-agents, durable-task, workflows, software-design]
+tags: [ai-agents, durable-task, workflows, software-design, durable-task-scheduler, durable-task-sdk, durable-execution]
 description: "When agent coordination earns a graph abstraction, when durable C# is enough, and why the execution provider changes the answer."
 ---
 

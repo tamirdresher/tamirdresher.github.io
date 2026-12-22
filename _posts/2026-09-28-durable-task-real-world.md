@@ -3,7 +3,7 @@ layout: post
 date: 2026-09-28
 image: /assets/durable-task-real-world/cover.png
 title: "Durable Task in the Real World: What Problems Does It Actually Solve?"
-tags: [dotnet, durable-task-sdk, durable-task-scheduler, orchestration, workflows, ai-agents]
+tags: [dotnet, durable-task-sdk, durable-task-scheduler, orchestration, workflows, ai-agents, durable-task, durable-execution]
 ---
 
 *Five practical examples of when durable execution makes sense, when it doesn't, and what it means for AI agents.*
